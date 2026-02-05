@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  tor-proxy:
+    image: osminogin/tor-simple
+    container_name: tor_service
+    ports:
+      - "9050:9050"
+    restart: always
+
+  db:
+    image: postgres:15-alpine
+    container_name: scraper_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: scraperdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d scraperdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: scraper_app
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      tor-proxy:
+        condition: service_started
+    environment:
+      DB_HOST: db
+      DB_USER: user
+      DB_PASSWORD: password
+      DB_NAME: scraperdb
+      DB_PORT: 5432
+      TOR_PROXY: "socks5://tor-proxy:9050"
+    restart: on-failure
+
+volumes:
+  postgres_data:

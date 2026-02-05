@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Details - ForumScraper</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-spider"></i>
+            <h2>ForumScraper</h2>
+        </div>
+        
+        <div class="nav-section">
+            <p class="nav-title">MAIN NAVIGATION</p>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="has-submenu">
+                    <a href="#" class="submenu-toggle">
+                        <i class="fas fa-folder-open"></i>
+                        <span>Categories</span>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/category/All"><i class="fas fa-globe"></i> All Posts</a></li>
+                        <li><a href="/category/CombList"><i class="fas fa-database"></i> CombList</a></li>
+                        <li><a href="/category/DataLeak"><i class="fas fa-user-secret"></i> Data Leak</a></li>
+                        <li><a href="/category/Scam"><i class="fas fa-exclamation-triangle"></i> Scam</a></li>
+                        <li><a href="/category/Fraud"><i class="fas fa-mask"></i> Fraud</a></li>
+                        <li><a href="/category/Other"><i class="fas fa-ellipsis-h"></i> Other</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="/urgent-settings">
+                        <i class="fas fa-bell"></i>
+                        <span>Edit Urgent Categories</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-header">
+            <h1>Post Details</h1>
+            <p class="subtitle">Detailed information about the post</p>
+        </div>
+
+        <div class="detail-container">
+            <a href="/category/{{.Post.ThreatCategory}}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to {{.Post.ThreatCategory}}
+            </a>
+
+            <div class="detail-card">
+                <h2 class="detail-main-title">{{.Post.Title}}</h2>
+
+                <div class="introductions-section">
+                    <h3 class="intro-title"><i class="fas fa-info-circle"></i> Introductions</h3>
+                    
+                    <div class="intro-grid">
+                        <div class="intro-item">
+                            <span class="intro-label">
+                                <i class="fas fa-globe"></i> Forum:
+                            </span>
+                            <span class="intro-value forum-name">{{.Post.ForumName}}</span>
+                        </div>
+
+                        <div class="intro-item">
+                            <span class="intro-label">
+                                <i class="fas fa-folder"></i> Forum Category:
+                            </span>
+                            <span class="intro-value category-badge">{{.Post.ForumCategory}}</span>
+                        </div>
+
+                        <div class="intro-item full-width">
+                            <span class="intro-label">
+                                <i class="fas fa-link"></i> Link:
+                            </span>
+                            <div class="link-container">
+                                <code class="onion-link">{{.Post.SourceUrl}}</code>
+                                <a href="{{.Post.SourceUrl}}" target="_blank" class="btn-open-link">
+                                    <i class="fas fa-external-link-alt"></i> Open
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="intro-item">
+                            <span class="intro-label">
+                                <i class="fas fa-calendar"></i> Date:
+                            </span>
+                            <span class="intro-value">{{.Post.Date.Format "02 January 2006, 15:04"}}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="threat-assessment-section">
+                    <h3 class="threat-title"><i class="fas fa-shield-alt"></i> Threat Assessment</h3>
+                    
+                    <div class="threat-grid">
+                        <div class="threat-item">
+                            <span class="threat-label">
+                                <i class="fas fa-tag"></i> Threat Category:
+                            </span>
+                            <span class="threat-value">
+                                {{if eq .Post.ThreatCategory "CombList"}}
+                                <span class="category-badge comblist">
+                                    <i class="fas fa-database"></i> CombList
+                                </span>
+                                {{else if eq .Post.ThreatCategory "DataLeak"}}
+                                <span class="category-badge dataleak">
+                                    <i class="fas fa-user-secret"></i> Data Leak
+                                </span>
+                                {{else if eq .Post.ThreatCategory "Scam"}}
+                                <span class="category-badge scam">
+                                    <i class="fas fa-exclamation-triangle"></i> Scam
+                                </span>
+                                {{else if eq .Post.ThreatCategory "Fraud"}}
+                                <span class="category-badge fraud">
+                                    <i class="fas fa-mask"></i> Fraud
+                                </span>
+                                {{else}}
+                                <span class="category-badge other">
+                                    <i class="fas fa-ellipsis-h"></i> Other
+                                </span>
+                                {{end}}
+                            </span>
+                        </div>
+
+                        <div class="threat-item">
+                            <span class="threat-label">
+                                <i class="fas fa-exclamation-circle"></i> Threat Level:
+                            </span>
+                            <span class="threat-value">
+                                {{if eq .Post.ThreatLevel "Critical"}}
+                                <span class="threat-badge critical">
+                                    <i class="fas fa-skull-crossbones"></i> Critical
+                                </span>
+                                {{else if eq .Post.ThreatLevel "High"}}
+                                <span class="threat-badge high">
+                                    <i class="fas fa-exclamation-triangle"></i> High
+                                </span>
+                                {{else if eq .Post.ThreatLevel "Medium"}}
+                                <span class="threat-badge medium">
+                                    <i class="fas fa-exclamation-circle"></i> Medium
+                                </span>
+                                {{else}}
+                                <span class="threat-badge low">
+                                    <i class="fas fa-info-circle"></i> Low
+                                </span>
+                                {{end}}
+                            </span>
+                        </div>
+
+                        <div class="threat-item">
+                            <span class="threat-label">
+                                <i class="fas fa-sort-numeric-up"></i> Priority:
+                            </span>
+                            <span class="threat-value priority-value">{{.Post.Priority}}</span>
+                        </div>
+
+                        {{if gt .Post.RecordCount 0}}
+                        <div class="threat-item">
+                            <span class="threat-label">
+                                <i class="fas fa-database"></i> Record Count:
+                            </span>
+                            <span class="threat-value record-count-value">{{.Post.RecordCount}}</span>
+                        </div>
+                        {{end}}
+
+                        {{if .Post.DataTypes}}
+                        <div class="threat-item full-width">
+                            <span class="threat-label">
+                                <i class="fas fa-fingerprint"></i> Data Types:
+                            </span>
+                            <div class="data-types-container">
+                                <span class="data-type-badge">{{.Post.DataTypes}}</span>
+                            </div>
+                        </div>
+                        {{end}}
+
+                        {{if .Post.AffectedCountry}}
+                        <div class="threat-item">
+                            <span class="threat-label">
+                                <i class="fas fa-flag"></i> Affected Country:
+                            </span>
+                            <span class="threat-value country-value">{{.Post.AffectedCountry}}</span>
+                        </div>
+                        {{end}}
+
+                        {{if .Post.Tags}}
+                        <div class="threat-item full-width">
+                            <span class="threat-label">
+                                <i class="fas fa-tags"></i> Tags:
+                            </span>
+                            <div class="tags-container">
+                                <span class="tag-badge">{{.Post.Tags}}</span>
+                            </div>
+                        </div>
+                        {{end}}
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <h3 class="content-title"><i class="fas fa-file-alt"></i> Content</h3>
+                    <div class="content-box">
+                        {{.Post.Content}}
+                    </div>
+                </div>
+
+                <div class="detail-footer">
+                    <div class="footer-info">
+                        <span><i class="fas fa-hashtag"></i> Post ID: {{.Post.ID}}</span>
+                        <span><i class="fas fa-calendar-plus"></i> Scraped: {{.Post.CreatedAt.Format "02.01.2006 15:04"}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.submenu-toggle').forEach(toggle => {
+            toggle.addEventListener('click', (e) => {
+                e.preventDefault();
+                const parent = toggle.parentElement;
+                parent.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+</html>

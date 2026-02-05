@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Category}} - ForumScraper</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-spider"></i>
+            <h2>ForumScraper</h2>
+        </div>
+        
+        <div class="nav-section">
+            <p class="nav-title">MAIN NAVIGATION</p>
+            <ul class="nav-menu">
+                <li>
+                    <a href="/dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="has-submenu open active">
+                    <a href="#" class="submenu-toggle">
+                        <i class="fas fa-folder-open"></i>
+                        <span>Categories</span>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="/category/All"><i class="fas fa-globe"></i> All Posts</a></li>
+                        <li><a href="/category/CombList"><i class="fas fa-database"></i> CombList</a></li>
+                        <li><a href="/category/DataLeak"><i class="fas fa-user-secret"></i> Data Leak</a></li>
+                        <li><a href="/category/Scam"><i class="fas fa-exclamation-triangle"></i> Scam</a></li>
+                        <li><a href="/category/Fraud"><i class="fas fa-mask"></i> Fraud</a></li>
+                        <li><a href="/category/Other"><i class="fas fa-ellipsis-h"></i> Other</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="/urgent-settings">
+                        <i class="fas fa-bell"></i>
+                        <span>Edit Urgent Categories</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="content-header">
+            <h1>{{.Category}}</h1>
+            <p class="subtitle">{{.Category}} Posts</p>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search posts..." onkeyup="searchTable()">
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table" id="postsTable">
+                    <thead>
+                        <tr>
+                            <th>Forum Name</th>
+                            <th>Title</th>
+                            <th>Threat Level</th>
+                            <th>Tags</th>
+                            <th>Records</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .Posts}}
+                        <tr>
+                            <td>
+                                <span class="forum-badge">{{.ForumName}}</span>
+                            </td>
+                            <td class="title-cell">{{.Title}}</td>
+                            <td>
+                                {{if eq .ThreatLevel "Critical"}}
+                                <span class="threat-badge critical">
+                                    <i class="fas fa-skull-crossbones"></i> Critical
+                                </span>
+                                {{else if eq .ThreatLevel "High"}}
+                                <span class="threat-badge high">
+                                    <i class="fas fa-exclamation-triangle"></i> High
+                                </span>
+                                {{else if eq .ThreatLevel "Medium"}}
+                                <span class="threat-badge medium">
+                                    <i class="fas fa-exclamation-circle"></i> Medium
+                                </span>
+                                {{else}}
+                                <span class="threat-badge low">
+                                    <i class="fas fa-info-circle"></i> Low
+                                </span>
+                                {{end}}
+                            </td>
+                            <td class="tags-cell">
+                                {{if .Tags}}
+                                    <span class="tag-badge">{{.Tags}}</span>
+                                {{else}}
+                                    <span style="color: #6c757d;">-</span>
+                                {{end}}
+                            </td>
+                            <td class="records-cell">
+                                {{if gt .RecordCount 0}}
+                                    <span class="record-count">{{.RecordCount}}</span>
+                                {{else}}
+                                    <span style="color: #6c757d;">-</span>
+                                {{end}}
+                            </td>
+                            <td class="date-cell">{{.Date.Format "02.01.2006 15:04"}}</td>
+                            <td>
+                                <a href="/post/{{.ID}}" class="btn-view">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {{else}}
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #6c757d; padding: 40px;">
+                                No posts found in this category yet.
+                            </td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                <div class="pagination">
+                    <button class="page-btn" onclick="previousPage()" id="prevBtn">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span class="page-info" id="pageInfo">Page 1</span>
+                    <button class="page-btn" onclick="nextPage()" id="nextBtn">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.submenu-toggle').forEach(toggle => {
+            toggle.addEventListener('click', (e) => {
+                e.preventDefault();
+                const parent = toggle.parentElement;
+                parent.classList.toggle('open');
+            });
+        });
+
+        function searchTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const table = document.getElementById('postsTable');
+            const rows = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                const cells = row.getElementsByTagName('td');
+                let found = false;
+
+                for (let j = 0; j < cells.length; j++) {
+                    const cell = cells[j];
+                    if (cell) {
+                        const textValue = cell.textContent || cell.innerText;
+                        if (textValue.toLowerCase().indexOf(filter) > -1) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                row.style.display = found ? '' : 'none';
+            }
+        }
+
+        let currentPage = 1;
+        const rowsPerPage = 10;
+
+        function paginateTable() {
+            const table = document.getElementById('postsTable');
+            const rows = Array.from(table.getElementsByTagName('tr')).slice(1);
+            const totalPages = Math.ceil(rows.length / rowsPerPage);
+
+            rows.forEach((row, index) => {
+                const start = (currentPage - 1) * rowsPerPage;
+                const end = start + rowsPerPage;
+                row.style.display = (index >= start && index < end) ? '' : 'none';
+            });
+
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages || totalPages === 0;
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                paginateTable();
+            }
+        }
+
+        function nextPage() {
+            const table = document.getElementById('postsTable');
+            const rows = Array.from(table.getElementsByTagName('tr')).slice(1);
+            const totalPages = Math.ceil(rows.length / rowsPerPage);
+            
+            if (currentPage < totalPages) {
+                currentPage++;
+                paginateTable();
+            }
+        }
+
+        window.onload = function() {
+            paginateTable();
+        };
+    </script>
+</body>
+</html>
